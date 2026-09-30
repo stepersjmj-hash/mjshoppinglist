@@ -150,6 +150,7 @@ function bindAll() {
       items = [...added, ...items];
       render();
       toast(`✓ ${added.length}건 수집됨`);
+      queueQualityCheck(added);
       convertUsdItems().then(() => { save(); render(); });
     }
   });
@@ -326,6 +327,57 @@ async function collectAuto() {
   finally { btn.disabled = false; btn.textContent = '⟳ 전체 기간 자동 수집'; }
 }
 
+
+// ── 수집 품질 점검 ────────────────────────────────────────────────────────────
+// 사이트 리뉴얼 등으로 파서가 깨지면 폴백 값(오늘 날짜, 임시 주문번호 등)이
+// 정상 데이터처럼 저장된다. 새로 수집된 항목을 종합 점검해 의심 신호를 경고한다.
+function analyzeQuality(list, today) {
+  const orders = new Set(), todayOrders = new Set();
+  let futureDate = 0, oldDate = 0, dateUnknown = 0, badId = 0, badPrice = 0, badName = 0;
+
+  for (const i of list) {
+    const oid = i.orderId || i.date + '|' + i.store;
+    orders.add(oid);
+    // 날짜: 미확인 마커 → 수집일과 동일(폴백 의심) → 미래 → 비정상 과거 순으로 판정
+    if (i.dateUnknown) dateUnknown++;
+    else if (i.date === today) todayOrders.add(oid);
+    else if (i.date > today) futureDate++;
+    else if (i.date < '2010-01-01') oldDate++;
+    // 주문번호: 파싱 실패 시 생성되는 임시 번호 패턴 또는 누락
+    if (!i.orderId || /^(ali|kurly|gmarket|temu)_/.test(i.orderId)) badId++;
+    // 가격: 취소/반품(환불 0원은 정상)을 제외하고 0원·누락·음수
+    if (i.category !== '취소/반품' && !(i.price > 0)) badPrice++;
+    // 상품명: 누락·비정상 축약 또는 테무 폴백 이름
+    if (!i.name || String(i.name).trim().length < 2 || String(i.name).includes('상품명 미확인')) badName++;
+  }
+
+  const warnings = [];
+  const n = orders.size, t = todayOrders.size;
+  // 주문일=수집일은 오늘 실제 주문일 수도 있으므로 비율/건수로만 의심 판정
+  if ((t >= 2 && t / n >= 0.5) || t >= 5) warnings.push(`주문일이 수집일과 동일한 주문 ${t}/${n}건 (날짜 파싱 실패 의심)`);
+  if (futureDate) warnings.push(`미래 날짜 ${futureDate}건`);
+  if (oldDate) warnings.push(`2010년 이전 날짜 ${oldDate}건`);
+  if (dateUnknown) warnings.push(`날짜 미확인 ${dateUnknown}건 (목록에서 클릭해 수동 입력)`);
+  if (badId) warnings.push(`주문번호 인식 실패 ${badId}건 (임시 번호로 저장됨)`);
+  if (badPrice) warnings.push(`가격 0원/누락 ${badPrice}건`);
+  if (badName) warnings.push(`상품명 미확인 ${badName}건`);
+  return warnings;
+}
+
+// 전체 수집은 여러 배치로 나눠 도착하므로 누적 후 마지막 배치 2.5초 뒤 1회만 보고
+let _qualityAcc = [], _qualityTimer = null;
+function queueQualityCheck(added) {
+  _qualityAcc.push(...added);
+  clearTimeout(_qualityTimer);
+  _qualityTimer = setTimeout(() => {
+    const warnings = analyzeQuality(_qualityAcc, new Date().toISOString().slice(0, 10));
+    _qualityAcc = [];
+    if (warnings.length) {
+      console.warn('[수집 품질 점검]', warnings.join(' / '));
+      toast('⚠️ 수집 데이터 점검 필요 — ' + warnings.join(' · ') + ' — 사이트 구조가 바뀌었을 수 있어요', 10000);
+    }
+  }, 2500);
+}
 
 // ── 수집 드라이버 / 주입 수집기 분리 안내 ──────────────────────────────────────
 // 쇼핑몰별 "전체 수집" 드라이버 → drivers/*.js (app.html에서 로드)
@@ -949,10 +1001,10 @@ function fmtPrice(item) {
 function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
 function q(sel) { return document.querySelector(sel); }
 function qa(sel) { return document.querySelectorAll(sel); }
-function toast(msg) {
+function toast(msg, duration = 4000) {
   const t = q('#toast');
   t.textContent = msg;
   t.classList.add('show');
   clearTimeout(t._t);
-  t._t = setTimeout(() => t.classList.remove('show'), 4000);
+  t._t = setTimeout(() => t.classList.remove('show'), duration);
 }

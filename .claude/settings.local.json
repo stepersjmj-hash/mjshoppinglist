@@ -15,7 +15,11 @@
       "Bash(cp \"C:\\\\Users\\\\stepe\\\\Desktop\\\\mj\\\\mjshoppinglist\\\\files\\\\collectors\\\\common.js\" ./collectors_common.js)",
       "Bash(cp \"C:\\\\Users\\\\stepe\\\\Desktop\\\\mj\\\\mjshoppinglist\\\\files\\\\collectors\\\\temu.js\" ./collectors_temu.js)",
       "Bash(npx -y http-server -p 8917 -s)",
-      "mcp__claude-in-chrome__tabs_context_mcp"
+      "mcp__claude-in-chrome__tabs_context_mcp",
+      "Bash(node \"C:\\\\Users\\\\stepe\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\C--Users-stepe-Desktop-mj-mjshoppinglist\\\\9cd8545b-5df0-4b8f-b8d9-c215fdd1f3f2\\\\scratchpad\\\\quality_test.js\")",
+      "Bash(git add *)",
+      "Bash(git commit -m '수집 품질 자동 점검 추가 — 리뉴얼로 파서 깨짐 시 경고 *)",
+      "Bash(git push *)"
     ]
   }
 }
