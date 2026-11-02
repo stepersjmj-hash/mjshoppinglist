@@ -535,7 +535,7 @@ async function syncSheet() {
     await convertUsdItems();
     save();
     const r = await chrome.runtime.sendMessage({ action: 'syncToSheet', items, webhookUrl: settings.webhookUrl, sheetName: settings.sheetName || '구매내역' });
-    toast(r.ok ? `✓ ${items.length}건 동기화 완료` : '❌ ' + (r.error || '실패'));
+    toast(r.ok ? `✓ ${r.sent}건 동기화 완료` + (r.excluded ? ` (소싱·발주 ${r.excluded}건 제외)` : '') : '❌ ' + (r.error || '실패'));
   } catch (e) { toast('❌ ' + e.message); }
   finally { q('#btnSync').disabled = false; q('#syncText').textContent = '구글 시트 동기화'; }
 }

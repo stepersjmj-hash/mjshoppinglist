@@ -120,15 +120,21 @@ async function convertUsdItemsBg(items, settings) {
   return items;
 }
 
+// 태그에 이 단어가 포함된 상품은 시트로 보내지 않음 (예: "소싱", "소싱품", "발주예정")
+const SYNC_EXCLUDE_TAG_WORDS = ['소싱', '발주'];
+
 async function syncToSheet(items, webhookUrl, sheetName = '구매내역') {
   if (!webhookUrl) return { ok: false, error: 'URL 미설정' };
+  const sendItems = items.filter(i =>
+    !i.tags?.some(t => SYNC_EXCLUDE_TAG_WORDS.some(w => t.includes(w)))
+  );
   const res = await fetch(webhookUrl, {
     method: 'POST',
     headers: { 'Content-Type': 'text/plain' },
-    body: JSON.stringify({ items, sheetName })
+    body: JSON.stringify({ items: sendItems, sheetName })
   });
   if (!res.ok) throw new Error('HTTP ' + res.status);
   const data = await res.json();
-  return { ok: true, ...data };
+  return { ok: true, ...data, sent: sendItems.length, excluded: items.length - sendItems.length };
 }
 
