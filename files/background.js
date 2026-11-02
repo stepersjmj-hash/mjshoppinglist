@@ -69,21 +69,31 @@ async function fetchFromSheet(webhookUrl, sheetName = '구매내역') {
 
 async function handleCollected(newItems) {
   const { items = [] } = await chrome.storage.local.get('items');
-  const keys = new Set(items.map(i => i.orderId + '|' + i.name + '|' + i.price));
+  const byKey = new Map(items.map(i => [i.orderId + '|' + i.name + '|' + i.price, i]));
   // 네이버: 쇼핑과 페이 간 크로스소스 중복 방지 (orderId 다르더라도 name+price+date 동일 시 제외)
   const naverKeys = new Set(
     items.filter(i => i.store === 'naver').map(i => `${i.name}|${i.price}|${i.date}`)
   );
+  // 수집 후 취소/반품된 주문: 기존 항목의 카테고리만 갱신 (태그 등은 유지)
+  let updated = 0;
+  newItems.forEach(i => {
+    const ex = byKey.get(i.orderId + '|' + i.name + '|' + i.price);
+    if (ex && i.category === '취소/반품' && ex.category !== '취소/반품') {
+      ex.category = '취소/반품';
+      updated++;
+    }
+  });
   const added = newItems.filter(i => {
-    if (keys.has(i.orderId + '|' + i.name + '|' + i.price)) return false;
+    if (byKey.has(i.orderId + '|' + i.name + '|' + i.price)) return false;
     if (i.store === 'naver' && naverKeys.has(`${i.name}|${i.price}|${i.date}`)) return false;
     return true;
   });
-  if (!added.length) return;
+  if (!added.length && !updated) return;
   const merged = [...added, ...items];
   await chrome.storage.local.set({ items: merged });
   // 앱 탭에 알림
-  try { await chrome.runtime.sendMessage({ action: 'newItems', items: added }); } catch {}
+  if (added.length) try { await chrome.runtime.sendMessage({ action: 'newItems', items: added }); } catch {}
+  if (updated) try { await chrome.runtime.sendMessage({ action: 'itemsUpdated', count: updated }); } catch {}
   // 자동 동기화
   const { settings = {} } = await chrome.storage.local.get('settings');
   if (settings.autoSync && settings.webhookUrl) {

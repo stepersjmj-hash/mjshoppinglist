@@ -148,18 +148,30 @@ function doPost(e) {
       headerRange.setFontWeight('bold');
     }
 
-    // 기존 데이터에서 중복 키 수집 (orderId|상품명)
-    const existingKeys = new Set();
+    // 기존 데이터에서 중복 키 수집 (orderId|상품명 → 행 번호·카테고리)
+    const existingRows = new Map();
     const lastRow = sheet.getLastRow();
     if (lastRow > 1) {
-      sheet.getRange(2, 1, lastRow - 1, header.length).getValues().forEach(row => {
-        existingKeys.add(row[6] + '|' + row[1]);
+      sheet.getRange(2, 1, lastRow - 1, header.length).getValues().forEach((row, idx) => {
+        existingRows.set(row[6] + '|' + row[1], { rowNum: idx + 2, category: row[3] });
       });
     }
 
+    // 이미 있는 행이 이후 취소/반품된 경우: 카테고리 갱신 + 가격 취소선
+    let updated = 0;
+    data.items.forEach(i => {
+      const ex = existingRows.get((i.orderId || '') + '|' + (i.name || ''));
+      if (ex && i.category === '취소/반품' && ex.category !== '취소/반품') {
+        sheet.getRange(ex.rowNum, 4).setValue('취소/반품');
+        sheet.getRange(ex.rowNum, 3).setFontLine('line-through');
+        ex.category = '취소/반품';
+        updated++;
+      }
+    });
+
     // 기존에 없는 항목만 추출
     const newItems = data.items.filter(i =>
-      !existingKeys.has((i.orderId || '') + '|' + (i.name || ''))
+      !existingRows.has((i.orderId || '') + '|' + (i.name || ''))
     );
 
     const rows = newItems.map(i => [
@@ -174,7 +186,7 @@ function doPost(e) {
 
     if (!rows.length) {
       return ContentService
-        .createTextOutput(JSON.stringify({ success: true, count: 0, added: 0 }))
+        .createTextOutput(JSON.stringify({ success: true, count: 0, added: 0, updated }))
         .setMimeType(ContentService.MimeType.JSON);
     }
 
@@ -243,7 +255,7 @@ function doPost(e) {
     sheet.autoResizeColumns(1, header.length);
 
     return ContentService
-      .createTextOutput(JSON.stringify({ success: true, count: data.items.length, added: rows.length }))
+      .createTextOutput(JSON.stringify({ success: true, count: data.items.length, added: rows.length, updated }))
       .setMimeType(ContentService.MimeType.JSON);
 
   } catch(err) {
@@ -339,6 +351,8 @@ function doGet(e) {
 | 자동 동기화 | 설정에서 **자동 동기화** 토글 ON → 수집할 때마다 자동 전송 |
 
 - 중복 데이터는 주문번호 기준으로 자동 필터링되어 중복 저장되지 않습니다.
+- 이미 수집·동기화한 주문이 나중에 **취소/반품**되면, 다시 수집할 때 앱의 카테고리가 `취소/반품`으로 바뀌고 다음 동기화 때 시트의 해당 행도 `취소/반품` + 가격 취소선으로 갱신됩니다.
+  - 시트 갱신은 2단계 스크립트를 최신 버전으로 덮어쓰고 **배포 관리 → 수정 → 새 버전**으로 재배포해야 동작합니다.
 - 시트가 없으면 자동으로 생성하고 헤더 행을 추가합니다.
 - 개인화 태그에 **"소싱"** 또는 **"발주"**가 포함된 상품(예: `소싱`, `소싱품`, `발주예정`)은 시트로 보내지 않습니다 (수동·자동 동기화 모두). 앱 목록·CSV·백업에는 그대로 남습니다.
   - 이미 시트에 올라간 행은 자동으로 지워지지 않으니 시트에서 직접 삭제하세요. 삭제 후 다시 올라가지 않습니다.

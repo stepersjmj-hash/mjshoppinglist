@@ -153,6 +153,9 @@ function bindAll() {
       queueQualityCheck(added);
       convertUsdItems().then(() => { save(); render(); });
     }
+    if (msg.action === 'itemsUpdated' && msg.count) {
+      toast(`✓ ${msg.count}건 취소/반품 상태 반영`);
+    }
   });
 
   // storage 변화 감지
