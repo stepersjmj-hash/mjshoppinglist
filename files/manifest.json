@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "CartLog",
-  "version": "3.4.0",
-  "description": "쿠팡, 네이버쇼핑, 네이버페이, 11번가, 알리익스프레스, 컬리, 지마켓, 테무 구매 내역을 수집하고 구글 시트에 저장합니다.",
+  "version": "3.4.1",
+  "description": "여러 쇼핑몰에 흩어진 내 구매 내역을 한곳에 모아 목록·그래프로 정리하고, 원하면 내 구글 시트에 저장합니다.",
   "permissions": [
     "activeTab",
     "tabs",

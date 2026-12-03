@@ -68,6 +68,7 @@ mjshoppinglist/
    ```
    (`*.zip`은 .gitignore 처리됨)
 5. 대시보드 입력 문구(설명·권한 사유·데이터 사용 등)는 `STORE_LISTING.md`에서 복사. 기능이 바뀌면 이 파일도 갱신.
+   ⛔ manifest `description`(=스토어 요약)과 스토어 설명에 **쇼핑몰 이름을 나열하지 않는다** — v3.4.0이 키워드 스팸으로 반려됨. 새 쇼핑몰을 추가해도 README에만 적는다.
    ⚠️ 웹스토어 페이지는 크롬 보안 정책상 확장프로그램(Claude in Chrome 포함)이 조작·캡처할 수 없다 — 입력은 사용자가 직접.
 6. 업로드는 사용자가 직접: [Chrome 웹스토어 개발자 대시보드](https://chrome.google.com/webstore/devconsole) → CartLog → 패키지 → 새 패키지 업로드 → 제출.
    - host_permissions/permissions를 바꾼 버전은 심사가 길어지고, 기존 사용자에게 권한 재승인 요청이 뜬다.
