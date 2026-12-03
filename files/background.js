@@ -37,8 +37,17 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   }
 });
 
+// 11번가 상품명 오염 꼬리 제거 (app.js fix11stPollutedNames와 동일 패턴).
+// 시트·백업에 남아 있는 "상품명 // Global Var var _IMG_PATH_ ..." 행을 불러와도 정상 항목과 중복으로 걸러지게 한다.
+const POLLUTED_11ST = /\s*(?:\/\/\s*)?(?:Global Var|var _IMG_PATH_)[\s\S]*$/;
+function clean11stName(i) {
+  if (i && i.store === '11st' && POLLUTED_11ST.test(i.name || '')) i.name = i.name.replace(POLLUTED_11ST, '').trim();
+  return i;
+}
+
 // 기존 items와 새 items 병합 (중복 제거). 시트 불러오기·백업 복원에서 사용.
 async function mergeItems(incoming) {
+  incoming = incoming.map(clean11stName);
   const { items = [] } = await chrome.storage.local.get('items');
   const keys = new Set(items.map(i => i.orderId + '|' + i.name + '|' + i.price));
   const naverKeys = new Set(

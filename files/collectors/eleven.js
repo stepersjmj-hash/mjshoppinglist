@@ -13,7 +13,7 @@
     const rows = [...document.querySelectorAll('tbody tr')];
     let date = new Date().toISOString().slice(0, 10), orderId = '';
     for (const row of rows) {
-      const txt = row.textContent.replace(/\s+/g, ' ').trim();
+      const txt = rowText(row);
       if (txt.length < 10) continue;
       const dm = txt.match(/(\d{4})-(\d{2})-(\d{2})/);
       if (dm) { date = `${dm[1]}-${dm[2]}-${dm[3]}`; const om = txt.match(/\((\d{10,})\)/); if (om) orderId = om[1]; }
@@ -40,6 +40,15 @@
     }
     window.__totalPages = getTotalPages();
     return result;
+  }
+
+  // 행 텍스트 — 상품명 클릭 시 행 안(.layer_relative)에 삽입되는 상세 팝업과
+  // <script> 코드 텍스트를 제외한다. (포함되면 재수집 시 상품명 뒤에
+  // "// Global Var var _IMG_PATH_ ..."가 붙어 중복 항목이 생김)
+  function rowText(row) {
+    const clone = row.cloneNode(true);
+    clone.querySelectorAll('script, style, noscript, template, .layer_relative').forEach(el => el.remove());
+    return clone.textContent.replace(/\s+/g, ' ').trim();
   }
 
   async function get11stProductUrl(row) {

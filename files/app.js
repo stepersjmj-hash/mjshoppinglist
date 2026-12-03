@@ -12,6 +12,8 @@ let currentView = 'list';
 // ── 초기화 ────────────────────────────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', async () => {
   await load();
+  const fixed11st = fix11stPollutedNames();
+  if (fixed11st) { save(); toast(`🧹 11번가 상품명 오류 ${fixed11st}건 정리됨 (중복 제거)`); }
   reclassify();
   syncCustomCategories();
   setDefaultDates();
@@ -32,6 +34,34 @@ async function load() {
 }
 
 function save() { chrome.storage.local.set({ items, settings }); }
+
+// 11번가 상품명 오염 정리 (v3.4.2)
+// v3.4.1 이전 수집기는 상품명 클릭으로 행 안에 삽입된 상세 팝업의 스크립트 텍스트까지 읽어
+// 이름 뒤에 "// Global Var var _IMG_PATH_ ..."가 붙은 중복 항목을 만들었다.
+// 꼬리를 잘라내고, 같은 주문번호·이름·가격의 정상 항목이 있으면 오염 항목을 제거(태그·수동 분류는 이전).
+const POLLUTED_11ST = /\s*(?:\/\/\s*)?(?:Global Var|var _IMG_PATH_)[\s\S]*$/;
+function fix11stPollutedNames() {
+  const isPolluted = i => i && i.store === '11st' && POLLUTED_11ST.test(i.name || '');
+  if (!items.some(isPolluted)) return 0;
+  const key = i => i.orderId + '|' + i.name + '|' + i.price;
+  const clean = new Map(items.filter(i => !isPolluted(i)).map(i => [key(i), i]));
+  let count = 0;
+  items = items.filter(i => {
+    if (!isPolluted(i)) return true;
+    count++;
+    i.name = i.name.replace(POLLUTED_11ST, '').trim();
+    const twin = clean.get(key(i));
+    if (twin) {
+      if (i.tags?.length) twin.tags = [...new Set([...(twin.tags || []), ...i.tags])];
+      if (i.manuallyEdited && !twin.manuallyEdited) { twin.category = i.category; twin.manuallyEdited = true; }
+      return false;
+    }
+    if (!i.manuallyEdited && i.category !== '취소/반품') i.category = classifyItem(i.name);
+    clean.set(key(i), i);
+    return true;
+  });
+  return count;
+}
 
 // ── 탭 탐색 ───────────────────────────────────────────────────────────────────
 const SHOP_PATTERNS = [

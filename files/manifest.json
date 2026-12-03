@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "CartLog",
-  "version": "3.4.1",
+  "version": "3.4.2",
   "description": "여러 쇼핑몰에 흩어진 내 구매 내역을 한곳에 모아 목록·그래프로 정리하고, 원하면 내 구글 시트에 저장합니다.",
   "permissions": [
     "activeTab",
