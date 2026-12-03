@@ -54,6 +54,23 @@ mjshoppinglist/
 - Google Apps Script (시트 연동)
 - Frankfurter API (환율)
 
+## 배포 절차 (GitHub 릴리스 + 크롬 웹스토어)
+1. `files/manifest.json`의 `version`을 올린다 — 웹스토어는 **이전 업로드보다 높은 버전**만 받는다.
+2. 전 파일 문법 검사: `node --check` (files/*.js, drivers/*.js, collectors/*.js) + manifest JSON 파싱.
+3. README `## 수정 기록`에 버전 항목 추가 → 커밋·푸시.
+   - main 푸시 시 `.github/workflows/release.yml`이 manifest 버전으로 태그·릴리스(zip)를 자동 생성 (같은 태그가 있으면 건너뜀).
+4. **웹스토어용 zip은 별도로 만든다** — 릴리스 zip은 `mj-shopping-list-vX/files/manifest.json` 구조라 웹스토어에서 거부된다.
+   웹스토어 zip은 `files/` **안의 내용물**을 최상위에 두고 `app.js.bak` 등은 제외:
+   ```powershell
+   $stage="$env:TEMP\cartlog-webstore"; Remove-Item -Recurse -Force $stage -EA 0; Copy-Item -Recurse files $stage
+   Get-ChildItem $stage -Recurse -Include *.bak,.DS_Store -Force | Remove-Item -Force
+   Compress-Archive -Path "$stage\*" -DestinationPath "CartLog-v<버전>-webstore.zip" -Force
+   ```
+   (`*.zip`은 .gitignore 처리됨)
+5. 업로드는 사용자가 직접: [Chrome 웹스토어 개발자 대시보드](https://chrome.google.com/webstore/devconsole) → CartLog → 패키지 → 새 패키지 업로드 → 제출.
+   - host_permissions/permissions를 바꾼 버전은 심사가 길어지고, 기존 사용자에게 권한 재승인 요청이 뜬다.
+   - 개인정보처리방침은 저장소의 `privacy.html`.
+
 ## 코딩 규칙
 1. 파일 수정 후 결과 출력하기 전에 검증하고 알려주기
 2. 수정하기 전 수정 계획을 먼저 세우고 수정여부 확인 후 진행
