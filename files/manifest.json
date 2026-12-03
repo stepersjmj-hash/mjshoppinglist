@@ -32,17 +32,6 @@
   "action": {
     "default_title": "CartLog"
   },
-  "web_accessible_resources": [
-    {
-      "resources": [
-        "app.html",
-        "categories.js"
-      ],
-      "matches": [
-        "<all_urls>"
-      ]
-    }
-  ],
   "icons": {
     "16": "icons/icon16.png",
     "48": "icons/icon48.png",
