@@ -67,7 +67,9 @@ mjshoppinglist/
    Compress-Archive -Path "$stage\*" -DestinationPath "CartLog-v<버전>-webstore.zip" -Force
    ```
    (`*.zip`은 .gitignore 처리됨)
-5. 업로드는 사용자가 직접: [Chrome 웹스토어 개발자 대시보드](https://chrome.google.com/webstore/devconsole) → CartLog → 패키지 → 새 패키지 업로드 → 제출.
+5. 대시보드 입력 문구(설명·권한 사유·데이터 사용 등)는 `STORE_LISTING.md`에서 복사. 기능이 바뀌면 이 파일도 갱신.
+   ⚠️ 웹스토어 페이지는 크롬 보안 정책상 확장프로그램(Claude in Chrome 포함)이 조작·캡처할 수 없다 — 입력은 사용자가 직접.
+6. 업로드는 사용자가 직접: [Chrome 웹스토어 개발자 대시보드](https://chrome.google.com/webstore/devconsole) → CartLog → 패키지 → 새 패키지 업로드 → 제출.
    - host_permissions/permissions를 바꾼 버전은 심사가 길어지고, 기존 사용자에게 권한 재승인 요청이 뜬다.
    - 개인정보처리방침은 저장소의 `privacy.html` → GitHub Pages(main 루트)로 게시: https://stepersjmj-hash.github.io/mjshoppinglist/privacy.html
    - ⚠️ GitHub 계정이 `JooMyungjin` → `stepersjmj-hash`로 바뀜. 예전 계정의 `JooMyungjin/mjshoppinglist`(Pages: joomyungjin.github.io)는 별도 저장소로 남아 있고 자동 동기화되지 않는다.
