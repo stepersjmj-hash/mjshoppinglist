@@ -17,8 +17,7 @@
 ## 설치 방법
 
 ### 1단계 — 파일 다운로드
-[최신 Releases](https://github.com/JooMyungjin/mjshoppinglist/releases) 파일(mj-shopping-list-v0.0.0.zip
-)을 다운로드 받습니다.
+[최신 Releases](https://github.com/stepersjmj-hash/mjshoppinglist/releases) 파일(mj-shopping-list-v0.0.0.zip)을 다운로드 받습니다.
 
 `files` 폴더를 로컬에 저장합니다 (zip 압축 해제 또는 폴더 복사).
 
@@ -429,6 +428,7 @@ function doGet(e) {
   - **제거**: AI 분류용 호스트(Anthropic·Gemini·Groq) 권한, 불필요한 `web_accessible_resources`(앱 화면이 외부 사이트에 노출되던 설정)
   - ⚠️ 권한이 추가되어 **웹스토어로 쓰던 기존 사용자는 업데이트 후 확장이 일시 비활성화**됩니다. `chrome://extensions` 또는 주소창 옆 알림에서 **새 권한을 승인**하면 다시 켜집니다. 수집 데이터는 그대로 유지됩니다.
 - 개인정보처리방침 갱신 — 수집 항목(상품 URL·카테고리·태그), JSON 백업, 시트 웹앱 URL 공유 주의 추가.
+- 개인정보처리방침 주소 이전: https://stepersjmj-hash.github.io/mjshoppinglist/privacy.html (GitHub 계정 변경. 예전 주소 `joomyungjin.github.io`도 같은 내용으로 갱신해 둠)
 
 ### 수집 품질 자동 점검 추가 (2026-09-30)
 

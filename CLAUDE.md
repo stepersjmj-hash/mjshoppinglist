@@ -69,7 +69,10 @@ mjshoppinglist/
    (`*.zip`은 .gitignore 처리됨)
 5. 업로드는 사용자가 직접: [Chrome 웹스토어 개발자 대시보드](https://chrome.google.com/webstore/devconsole) → CartLog → 패키지 → 새 패키지 업로드 → 제출.
    - host_permissions/permissions를 바꾼 버전은 심사가 길어지고, 기존 사용자에게 권한 재승인 요청이 뜬다.
-   - 개인정보처리방침은 저장소의 `privacy.html`.
+   - 개인정보처리방침은 저장소의 `privacy.html` → GitHub Pages(main 루트)로 게시: https://stepersjmj-hash.github.io/mjshoppinglist/privacy.html
+   - ⚠️ GitHub 계정이 `JooMyungjin` → `stepersjmj-hash`로 바뀜. 예전 계정의 `JooMyungjin/mjshoppinglist`(Pages: joomyungjin.github.io)는 별도 저장소로 남아 있고 자동 동기화되지 않는다.
+     웹스토어 대시보드의 방침 URL을 새 주소로 바꾸기 전까지는 privacy.html을 고치면 예전 저장소에도 반영해야 한다:
+     `gh api -X PUT repos/JooMyungjin/mjshoppinglist/contents/privacy.html -f message=... -f content=<base64> -f sha=<기존 sha>`
 
 ## 코딩 규칙
 1. 파일 수정 후 결과 출력하기 전에 검증하고 알려주기
